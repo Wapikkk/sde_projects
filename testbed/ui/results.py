@@ -1,4 +1,5 @@
 import json
+import re
 
 import pandas as pd
 import streamlit as st
@@ -69,6 +70,16 @@ def render_results(signature: tuple) -> None:
     if name not in cache:
         cache[name] = feature_importance(result, name)
     right.plotly_chart(plots.importance_bar(cache[name], name), width="stretch")
+    with right.expander(f"Tabel permutation importance: {name}"):
+        st.dataframe(
+            cache[name].style.format({"Penurunan F1": "{:.4f}", "Std": "{:.4f}"}),
+            width="stretch", hide_index=True,
+        )
+        slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+        st.download_button(
+            "Unduh permutation importance (CSV)", cache[name].to_csv(index=False),
+            f"permutation_importance_{slug}.csv", "text/csv", key=f"importance_{slug}",
+        )
     if model.params:
         st.write("Hyperparameter yang dipakai:", model.params)
 

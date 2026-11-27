@@ -1,8 +1,39 @@
 import numpy as np
 import pandas as pd
-from scipy.stats import friedmanchisquare, wilcoxon
+from scipy.stats import chi2_contingency, friedmanchisquare, wilcoxon
 
 from testbed.experiment import ExperimentResult
+
+
+def chi_square_table(df: pd.DataFrame, target: str, max_levels: int = 20) -> pd.DataFrame:
+    rows = []
+    for feature in df.columns.drop(target):
+        values = df[feature]
+        binned = pd.api.types.is_numeric_dtype(values) and values.nunique() > max_levels
+        if binned:
+            values = pd.qcut(values, 5, duplicates="drop")
+
+        table = pd.crosstab(values, df[target])
+        if min(table.shape) < 2:
+            continue
+
+        chi2, p_value, dof, _ = chi2_contingency(table)
+        n = table.to_numpy().sum()
+        rows.append({
+            "Fitur": feature,
+            "Chi-square": chi2,
+            "df": dof,
+            "p-value": p_value,
+            "Cramer's V": np.sqrt(chi2 / n / (min(table.shape) - 1)),
+            "Signifikan (0.05)": "Ya" if p_value < 0.05 else "Tidak",
+            "Dikelompokkan": "Ya (kuantil)" if binned else "Tidak",
+        })
+
+    columns = [
+        "Fitur", "Chi-square", "df", "p-value", "Cramer's V", "Signifikan (0.05)", "Dikelompokkan",
+    ]
+    result = pd.DataFrame(rows, columns=columns)
+    return result.sort_values("Cramer's V", ascending=False, ignore_index=True)
 
 
 def friedman_test(result: ExperimentResult, metric: str = "f1") -> float | None:

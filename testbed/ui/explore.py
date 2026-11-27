@@ -4,6 +4,7 @@ import streamlit as st
 from testbed import plots
 from testbed.data import Dataset, profile
 from testbed.preprocessing import build_preprocessor, split_columns
+from testbed.statistics import chi_square_table
 from testbed.ui.sidebar import DataSelection
 
 
@@ -55,6 +56,27 @@ def render_eda(selection: DataSelection) -> None:
 
     if len(df.select_dtypes(include="number").columns) > 1:
         st.plotly_chart(plots.correlation_heatmap(df), width="stretch")
+
+    _render_chi_square(df.drop_duplicates() if selection.deduplicate else df, target)
+
+
+def _render_chi_square(df: pd.DataFrame, target: str) -> None:
+    st.subheader("Uji chi-square terhadap target")
+    table = chi_square_table(df, target)
+    if table.empty:
+        st.info("Tidak ada fitur yang bisa diuji (tabel silang minimal 2x2).")
+        return
+    st.dataframe(
+        table.style.format({"Chi-square": "{:.2f}", "p-value": "{:.3g}", "Cramer's V": "{:.3f}"}),
+        width="stretch", hide_index=True,
+    )
+    st.caption(
+        f"Dihitung dari {len(df)} baris. Interpretasi Cramer's V: ≈0,1 lemah, ≈0,3 sedang, "
+        "≥0,5 kuat."
+    )
+    st.download_button(
+        "Unduh uji chi-square (CSV)", table.to_csv(index=False), "chi_square.csv", "text/csv"
+    )
 
 
 def render_preprocessing(dataset: Dataset, scaler: str) -> None:
