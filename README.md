@@ -18,7 +18,7 @@ Aplikasi terbuka di <http://localhost:8501>.
 1. **Sidebar:** pilih data (opsi bawaan `data/collegePlace.csv` atau unggah CSV), kolom target, dan protokol evaluasi.
 2. **Data, EDA, Preprocessing:** memeriksa kualitas data, informasi dataset. Tab EDA juga memuat tabel uji chi-square dan Cramer's V tiap fitur terhadap target.
 3. **Eksperimen:** pilih model, config hyperparameter atau aktifkan tuning, lalu "Jalankan eksperimen".
-4. **Hasil:** leaderboard, uji signifikansi, confusion matrix, ROC, feature importance (grafik serta tabel permutation importance yang bisa diunduh), dan unduhan CSV/JSON.
+4. **Hasil:** leaderboard, uji signifikansi, confusion matrix, ROC, feature importance, dan unduhan CSV/JSON.
 5. **Prediksi:** pilih data satu mahasiswa untuk melihat prediksi model.
 6. **Riwayat:** bandingkan beberapa hasil running sebelumnya dengan konfigurasi yang berbeda.
 
